@@ -1,6 +1,6 @@
 # idk
 
-A small web recon tool for the terminal. Point it at a site and it reports what's running there, what's exposed, and what its JavaScript gives away.
+A small penetration-testing tool made for finding specific vulnerabilities in sites.
 
 > **Only scan systems you own or have permission to test.** The checks send requests that will show up in the target's logs.
 
@@ -44,6 +44,12 @@ Available from the menu. Searches the homepage's external and inline scripts for
 - Hardcoded tokens and webhook URLs
 
 It doesn't call the routes or test the tokens. It uses regex on scripts referenced in the homepage's HTML, so it misses scripts that load later and paths built up in code.
+
+### Endpoints
+
+Available from the menu. Requests a short built-in list of common backend routes, such as `/admin`, `/login`, `/api`, `/docs`, `/openapi.json`, `/health` and `/debug`, several at a time (see `threads`). It reports which ones exist, redirect or deny access.
+
+It also requests a made-up path. Routes that get the same answer as that path are grouped as `[?]`, because the site probably answers that way for everything. To change the list, edit `ENDPOINTS` in `idk.py`.
 
 ### Custom modules
 

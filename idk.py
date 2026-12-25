@@ -8,6 +8,7 @@ import json
 import math
 import os
 import re
+import secrets
 import shutil
 import ssl
 import sys
@@ -15,7 +16,7 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 import httpx
 import truststore
@@ -47,6 +48,7 @@ REPORT_FILE = re.compile(r"idk-.+-\d{8}-\d{6}(?:-\d+)?\.txt")
 TAGLINE = "idk whats running here yet how about we find out"
 MAX_PROBE_BYTES = 8192
 MAX_SCRIPT_BYTES = 5 * 1024 * 1024
+MAX_ENDPOINT_BYTES = 64 * 1024
 
 SERVER_HEADERS = [
     "Server", "X-Powered-By", "X-AspNet-Version", "X-AspNetMvc-Version",
@@ -75,6 +77,23 @@ SENSITIVE_FILES = {
     "/phpinfo.php": r"(?i)<title>[^<]*phpinfo\(\)",
     "/server-status": r"(?i)Apache Server Status",
 }
+
+# Common backend routes for Endpoints. They are requested with GET, so leave out
+# anything that a GET could change, such as /logout.
+ENDPOINTS = [
+    # Sign-in and administration
+    "/admin", "/administrator", "/login", "/signin", "/register", "/dashboard",
+    "/panel", "/wp-admin/", "/wp-login.php", "/phpmyadmin/",
+    # APIs and their documentation
+    "/api", "/api/v1", "/api/v2", "/graphql", "/graphiql", "/docs", "/redoc",
+    "/api-docs", "/v3/api-docs", "/openapi.json", "/swagger", "/swagger.json",
+    "/swagger-ui.html",
+    # Monitoring
+    "/health", "/healthz", "/status", "/metrics", "/version", "/info",
+    "/actuator", "/actuator/health",
+    # Development and internal tools
+    "/debug", "/console", "/config", "/internal", "/dev", "/test", "/backup",
+]
 
 SECURITY_HEADERS = {
     "Strict-Transport-Security": "browsers may connect over plain HTTP",
@@ -773,6 +792,102 @@ def edit_settings(config):
                 rename_reports_dir(config["reports_dir"], parse_reports_dir(value)))
 
 
+def fetch_endpoint(client, base, path):
+    """Return (status, redirect location, body text), or an error name."""
+    try:
+        with client.stream("GET", urljoin(base, path), follow_redirects=False) as response:
+            body = bytearray()
+            for chunk in response.iter_bytes():
+                body += chunk
+                if len(body) >= MAX_ENDPOINT_BYTES:
+                    break
+            text = body[:MAX_ENDPOINT_BYTES].decode("utf-8", "replace")
+            return response.status_code, response.headers.get("location", ""), text
+    except httpx.HTTPError as exc:
+        return type(exc).__name__
+
+
+def page_title(text):
+    match = re.search(r"<title[^>]*>([^<]{1,200})", text, re.I)
+    return " ".join(match[1].split()) if match else ""
+
+
+def same_response(path, result, decoy_path, decoy):
+    """Check if two responses match, apart from mentions of their own path."""
+    (status, location, text), (decoy_status, decoy_location, decoy_text) = result, decoy
+    if status != decoy_status:
+        return False
+    if location or decoy_location:
+        # Login redirects often carry the path along, such as /login?next=%2Fadmin
+        return (unquote(location).replace(path, "")
+                == unquote(decoy_location).replace(decoy_path, ""))
+    name, decoy_name = path.strip("/"), decoy_path.strip("/")
+    text, decoy_text = text.replace(name, ""), decoy_text.replace(decoy_name, "")
+    if text == decoy_text:
+        return True
+    if page_title(text) != page_title(decoy_text):
+        return False
+    # Allow for small differences such as a CSRF token or timestamp.
+    words, decoy_words = set(re.findall(r"\w+", text)), set(re.findall(r"\w+", decoy_text))
+    return len(words & decoy_words) >= 0.9 * max(len(words | decoy_words), 1)
+
+
+def report_endpoints(client, base, threads):
+    section(f"Endpoints on {clean(base)} ({len(ENDPOINTS)} checked)")
+    # See how the site answers for a path that can't exist, to spot catch-all pages.
+    decoy_path = f"/{secrets.token_hex(12)}"
+    decoy = fetch_endpoint(client, base, decoy_path)
+
+    missing, catch_all = [], []
+    results = run_parallel(lambda path: fetch_endpoint(client, base, path), ENDPOINTS, threads)
+    for path, result in zip(ENDPOINTS, results):
+        if isinstance(result, str):
+            say("?", f"{path} - request failed: {result}")
+            continue
+        status, location, text = result
+        if status in (404, 410):
+            missing.append(path)
+        elif not isinstance(decoy, str) and same_response(path, result, decoy_path, decoy):
+            catch_all.append(path)
+        elif 200 <= status < 300:
+            title = page_title(text)
+            say("+", f"{path} - {status}" + (f' "{title}"' if title else ""))
+        elif 300 <= status < 400:
+            say("+", f"{path} - {status} -> {location or '?'}")
+        elif status in (401, 403):
+            say("*", f"{path} - {status}, access denied")
+        elif status == 405:
+            say("+", f"{path} - 405, exists but doesn't accept GET")
+        elif status == 429:
+            say("?", f"{path} - 429, rate limited (try fewer threads)")
+        else:
+            say("?", f"{path} - {status}")
+    if catch_all:
+        say("?", f"{len(catch_all)} answered like a made-up path does ({decoy[0]}), so "
+                 f"they may not exist: {', '.join(catch_all)}")
+    if missing:
+        say("-", f"{len(missing)} not found")
+
+
+def endpoints(target, config):
+    """Check a short wordlist of common backend routes."""
+    with make_client(config) as client:
+        response = fetch_homepage(client, target)
+        if response is None:
+            return 1
+        print(f"\nHomepage: {response.status_code} {clean(response.url)}")
+        if response.has_redirect_location:
+            say_not_followed(response)
+        # As in triage, never probe a third-party host.
+        base = origin(response.url)
+        if not same_site(target, response.url):
+            base = origin(target)
+            say("!", f"Redirected to another host ({response.url.host}); "
+                     f"checks stay on {target.host}")
+        report_endpoints(client, base, config["threads"])
+    return 0
+
+
 def load_modules(taken):
     """Load modules/*.py; return {menu label: (file stem, run function)}."""
     # Let modules use `from idk import ...` even when this file runs as a script.
@@ -818,7 +933,11 @@ def run_tui(config):
     if msvcrt:
         os.system("")  # turns on ANSI escape handling in older Windows consoles
     # menu label -> (name used in report files, scan function)
-    actions = {"Triage": ("triage", triage), "Routes": ("routes", routes)}
+    actions = {
+        "Triage": ("triage", triage),
+        "Routes": ("routes", routes),
+        "Endpoints": ("endpoints", endpoints),
+    }
     for label, (stem, run) in load_modules([*actions, "Exit", "Settings"]).items():
         actions[label] = (stem, module_scan(run))
     while (choice := select([*actions, "Exit", "Settings"])) not in ("Exit", None):
