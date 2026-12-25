@@ -4,7 +4,7 @@
     "follow_redirects": true,
     "verify_tls": true,
     "trust_local_ca": true,
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) idk-tui/1.0.0",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) idk-tui/1.0.1",
     "save_reports": true,
     "reports_dir": "reports"
 }
