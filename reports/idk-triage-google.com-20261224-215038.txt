@@ -1,0 +1,51 @@
+idk triage report
+Target: https://google.com
+Started: 2026-12-24 21:50:38
+
+== HTTP status, redirects and server headers ==
+  [*] 301 https://google.com -> https://www.google.com/
+  [+] 200 OK https://www.google.com/
+  [+] Server: gws
+
+== Links (10) ==
+  [+] https://accounts.google.com/ServiceLogin?hl=en&passive=true&continue=https://www.google.com/&ec=GAZAmgQ
+  [+] https://mail.google.com/mail/
+  [+] https://www.google.com/advanced_search?hl=en&authuser=0
+  [+] https://www.google.com/imghp?hl=en
+  [+] https://www.google.com/intl/en/about.html
+  [+] https://www.google.com/intl/en/about/products
+  [+] https://www.google.com/intl/en/ads/
+  [+] https://www.google.com/intl/en/policies/privacy/
+  [+] https://www.google.com/intl/en/policies/terms/
+  [+] https://www.google.com/services/
+
+== Forms (1) ==
+  [+] GET https://www.google.com/search
+  [ ] fields: hl:hidden, source:hidden, biw:hidden, bih:hidden, q:text, btnG:submit, btnI:submit, iflsig:hidden, gbv:hidden
+
+== JavaScript files (0) ==
+
+== Public metadata on https://www.google.com/ ==
+  [i] /robots.txt - found
+  [i] /sitemap.xml - found
+  [i] /.well-known/security.txt - found
+
+== Sensitive exposures on https://www.google.com/ ==
+  [-] /.git/HEAD - 404
+  [-] /.git/config - 404
+  [-] /.env - 404
+  [-] /env - 404
+  [-] /.env.local - 404
+  [-] /.env.production - 404
+  [-] /.svn/entries - 404
+  [-] /.DS_Store - 404
+  [-] /phpinfo.php - 404
+  [-] /server-status - 404
+
+== Security headers on https://www.google.com/ ==
+  [!] Strict-Transport-Security MISSING - browsers may connect over plain HTTP
+  [!] Content-Security-Policy MISSING - no restriction on script/content sources (XSS)
+  [+] X-Frame-Options: SAMEORIGIN
+  [!] X-Content-Type-Options MISSING - browsers may MIME-sniff responses
+  [!] Referrer-Policy MISSING - referrer handling is left to browser defaults
+  [!] Permissions-Policy MISSING - browser features are not restricted

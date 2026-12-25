@@ -1,0 +1,13 @@
+idk methods report
+Target: https://google.com
+Started: 2026-12-24 21:51:06
+
+Page: 200 https://www.google.com/
+
+== Allowed methods on https://www.google.com/ ==
+  [*] OPTIONS answered 405
+  [*] No Allow header, so the server doesn't say which methods it accepts
+
+== CORS with Origin: https://evil.example ==
+  [+] GET (200): no access for other origins
+  [+] Preflight for PUT (405): no access for other origins

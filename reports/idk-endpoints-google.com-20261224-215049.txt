@@ -1,0 +1,11 @@
+idk endpoints report
+Target: https://google.com
+Started: 2026-12-24 21:50:49
+
+Homepage: 200 https://www.google.com/
+
+== Endpoints on https://www.google.com/ (38 checked) ==
+  [+] /dashboard - 301 -> https://myaccount.google.com/dashboard
+  [+] /docs - 301 -> https://docs.google.com/
+  [+] /health - 301 -> https://www.google.com/intl/en_us/health/about/
+  [-] 35 not found

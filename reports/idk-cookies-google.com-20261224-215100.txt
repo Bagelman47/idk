@@ -1,0 +1,25 @@
+idk cookies report
+Target: https://google.com
+Started: 2026-12-24 21:51:00
+
+Page: 200 https://www.google.com/
+
+== Cookies (3) ==
+
+  [+] __Secure-STRP  (set by https://www.google.com/)
+  [+]   HttpOnly
+  [+]   Secure
+  [+]   SameSite=Strict
+  [*]   Value: not readable (probably a random ID or encrypted)
+
+  [+] AEC  (set by https://www.google.com/)
+  [+]   HttpOnly
+  [+]   Secure
+  [+]   SameSite=Lax
+  [*]   Value: not readable (probably a random ID or encrypted)
+
+  [+] NID  (set by https://www.google.com/)
+  [+]   HttpOnly
+  [!]   Missing Secure - it can be sent over plain HTTP
+  [!]   Missing SameSite - CSRF protection depends on the browser's default
+  [*]   Value: not readable (probably a random ID or encrypted)

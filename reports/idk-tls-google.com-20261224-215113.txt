@@ -1,0 +1,85 @@
+idk tls report
+Target: https://google.com
+Started: 2026-12-24 21:51:13
+
+== Certificate from google.com port 443 (74.125.21.100) ==
+  [+] Subject: *.google.com
+  [+] Issuer: WR2 (Google Trust Services)
+  [+] Expires in 59 days, on 2027-02-22 08:34 UTC
+  [+] Trusted, and valid for google.com
+
+== TLS versions ==
+  [*] Used by default: TLS 1.3 with TLS_AES_256_GCM_SHA384
+  [!] TLS 1.0 accepted - outdated and insecure, should be turned off
+  [!] TLS 1.1 accepted - outdated and insecure, should be turned off
+  [+] TLS 1.2 accepted
+  [+] TLS 1.3 accepted
+
+== Subject alternative names (67) ==
+  [i] *.google.com  (wildcard)
+  [i] *.admin.google.com  (wildcard)
+  [i] *.appengine.google.com  (wildcard)
+  [i] *.bdn.dev  (wildcard)
+  [i] *.origin-test.bdn.dev  (wildcard)
+  [i] *.cloud.google.com  (wildcard)
+  [i] *.crowdsource.google.com  (wildcard)
+  [i] *.datacompute.google.com  (wildcard)
+  [i] *.google.ca  (wildcard)
+  [i] *.google.cl  (wildcard)
+  [i] *.google.co.in  (wildcard)
+  [i] *.google.co.jp  (wildcard)
+  [i] *.google.co.uk  (wildcard)
+  [i] *.google.com.ar  (wildcard)
+  [i] *.google.com.au  (wildcard)
+  [i] *.google.com.br  (wildcard)
+  [i] *.google.com.co  (wildcard)
+  [i] *.google.com.mx  (wildcard)
+  [i] *.google.com.tr  (wildcard)
+  [i] *.google.com.vn  (wildcard)
+  [i] *.google.de  (wildcard)
+  [i] *.google.es  (wildcard)
+  [i] *.google.fr  (wildcard)
+  [i] *.google.hu  (wildcard)
+  [i] *.google.it  (wildcard)
+  [i] *.google.nl  (wildcard)
+  [i] *.google.pl  (wildcard)
+  [i] *.google.pt  (wildcard)
+  [i] *.gemini.cloud.google.com  (wildcard)
+  [i] *.gstatic.com  (wildcard)
+  [i] *.metric.gstatic.com  (wildcard)
+  [i] *.gvt1.com  (wildcard)
+  [i] *.gcpcdn.gvt1.com  (wildcard)
+  [i] *.gvt2.com  (wildcard)
+  [i] *.gcp.gvt2.com  (wildcard)
+  [i] *.url.google.com  (wildcard)
+  [i] *.youtube-nocookie.com  (wildcard)
+  [i] *.ytimg.com  (wildcard)
+  [i] ai.android
+  [i] android.com
+  [i] *.android.com  (wildcard)
+  [i] *.flash.android.com  (wildcard)
+  [i] g.co
+  [i] *.g.co  (wildcard)
+  [i] goo.gl
+  [i] www.goo.gl
+  [i] google-analytics.com
+  [i] *.google-analytics.com  (wildcard)
+  [i] google.com
+  [i] googlecommerce.com
+  [i] *.googlecommerce.com  (wildcard)
+  [i] urchin.com
+  [i] *.urchin.com  (wildcard)
+  [i] youtu.be
+  [i] youtube.com
+  [i] *.youtube.com  (wildcard)
+  [i] music.youtube.com
+  [i] *.music.youtube.com  (wildcard)
+  [i] youtubeeducation.com
+  [i] *.youtubeeducation.com  (wildcard)
+  [i] youtubekids.com
+  [i] *.youtubekids.com  (wildcard)
+  [i] yt.be
+  [i] *.yt.be  (wildcard)
+  [i] android.clients.google.com
+  [i] *.aistudio.google.com  (wildcard)
+  [i] *.labs.google.com  (wildcard)

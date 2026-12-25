@@ -1,0 +1,23 @@
+idk routes report
+Target: https://google.com
+Started: 2026-12-24 21:50:44
+
+Reading scripts from https://www.google.com/ (status 200)
+
+== Scripts (0 external, 10 inline) ==
+  [+] inline #1 - 7,960 characters
+  [+] inline #2 - 44,188 characters
+  [+] inline #3 - 2,007 characters
+  [+] inline #4 - 253 characters
+  [+] inline #5 - 235 characters
+  [+] inline #6 - 486 characters
+  [+] inline #7 - 1,522 characters
+  [+] inline #8 - 9,413 characters
+  [+] inline #9 - 2,002 characters
+  [+] inline #10 - 4,265 characters
+
+== API routes (0) ==
+
+== HTTP methods (0) ==
+
+== Hardcoded tokens and webhook URLs (0) ==
