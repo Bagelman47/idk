@@ -51,6 +51,41 @@ Available from the menu. Requests a short built-in list of common backend routes
 
 It also requests a made-up path. Routes that get the same answer as that path are grouped as `[?]`, because the site probably answers that way for everything. To change the list, edit `ENDPOINTS` in `idk.py`.
 
+### Cookies
+
+Available from the menu. Checks every `Set-Cookie` header sent by the page you enter and by any redirects on the way to it. It flags:
+
+- Missing `HttpOnly`: scripts can read the cookie, so XSS can steal it
+- Missing `Secure`: the cookie can be sent over plain HTTP
+- Missing, invalid or weak `SameSite`, including `None` without `Secure`: possible CSRF
+
+It also decodes JWT, Base64 and JSON values to show what the site stores in them. Signatures aren't checked, and encrypted values can't be read. Session cookies are often set on the login page, so try that URL too. Decoded values are printed in full and included in saved reports.
+
+### Methods
+
+Available from the menu. Checks the URL you enter in two ways:
+
+- **Allowed methods:** sends an `OPTIONS` request and lists what the server says it accepts. `TRACE` is flagged, and methods that can change data, such as `PUT` and `DELETE`, are marked for checking. This is only what the server claims, and those methods are never sent.
+- **CORS:** sends requests with `Origin: https://evil.example` and flags the site if it reflects that origin, especially with `Access-Control-Allow-Credentials: true`.
+
+CORS is often set up only on API routes, so try those URLs too, such as ones found by Routes or Endpoints.
+
+### Ports
+
+Available from the menu. Scans TCP ports 1 to 1024 on the URL's host, plus common development, database and admin ports such as 3000, 5000, 8000 and 8080. For each open port it shows the raw banner. If a service doesn't send one, it's sent an HTTP `HEAD` request, over TLS on ports such as 443.
+
+It uses 100 threads and waits up to 1.5 seconds per connection, whatever `threads` is set to. That's easy to notice and may trigger alarms or blocking. If the site is behind a CDN such as Cloudflare, you're scanning the CDN's server, so make sure your permission covers it. To change the list, edit `PORTS` in `idk.py`.
+
+### TLS
+
+Available from the menu. Connects to the URL's host, on port 443 unless you give another, and reports:
+
+- The certificate's subject and issuer, how many days it has left, and whether your computer trusts it for that host
+- Which TLS versions the server accepts, flagging the outdated 1.0 and 1.1
+- Every subject alternative name, which often reveals other subdomains
+
+Names in a certificate aren't automatically covered by your permission to test, and may be on different servers. The certificate is always checked here, even if `verify_tls` is off.
+
 ### Custom modules
 
 Each `.py` file in the `modules` folder becomes a menu option. To make one:
