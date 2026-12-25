@@ -90,11 +90,55 @@ Names in a certificate aren't automatically covered by your permission to test, 
 
 Each `.py` file in the `modules` folder becomes a menu option. To make one:
 
-1. Copy `modules/_template.py` to a new name without the leading underscore, such as `modules/page_title.py`.
+1. Copy `modules/_template.py` to a new name without the leading underscore, such as `modules/directory_listing.py`.
 2. Set `NAME` to the menu label and put your check in `run(target, client, config)`.
-3. Restart `idk`.
+3. Restart `idk` and choose your module from the menu.
 
-`client` is an `httpx.Client` that already uses your settings. Print with `section()` and `say()` from `idk` so that output matches the built-in scans and is saved in reports. Files starting with `_` are ignored, and a module that fails to load is skipped with a message.
+For example, this module looks for folders that list their files publicly:
+
+```python
+from urllib.parse import urljoin
+
+from idk import origin, probe, say, section
+
+NAME = "Directory listing"
+FOLDERS = ["/uploads/", "/backup/", "/files/", "/images/"]
+
+
+def run(target, client, config):
+    section("Directory listing")
+    for folder in FOLDERS:
+        status, body = probe(client, urljoin(origin(target), folder))
+        if status == 200 and "<title>Index of /" in body:
+            say("!", f"{folder} - lists its files")
+        else:
+            say("-", f"{folder} - no listing ({status})")
+```
+
+`run` is given:
+
+| Argument | What it is |
+|---|---|
+| `target` | The URL that was entered, as an `httpx.URL`. Use `target.host` for just the host |
+| `client` | An `httpx.Client` that already uses your timeout, redirect, TLS and User-Agent settings |
+| `config` | A dict of the [settings](#settings), such as `config["threads"]` |
+
+You can import these helpers from `idk`:
+
+| Helper | What it does |
+|---|---|
+| `section(title)` | Prints a heading |
+| `say(mark, text)` | Prints a result line with one of the [markers](#markers), and strips terminal control characters from site content |
+| `origin(url)` | Returns the site's root, such as `https://example.com/` |
+| `probe(client, url)` | Sends a GET without following redirects. Returns the status and, for a 200, up to the first 8 KB as text |
+| `run_parallel(func, items, threads)` | Calls `func` on each item using several threads, and yields the results in order |
+
+Good to know:
+
+- **Reports:** anything your module prints is saved if `save_reports` is on, under the module's file name. `run` doesn't need to return anything.
+- **Errors:** a failed request ends the module with a message, and no report is saved. To carry on after one, catch `httpx.HTTPError` yourself. Other errors print a traceback and return you to the menu.
+- **Not in the menu?** Look for a `Skipped modules/...` message when `idk` starts. Usual causes are a syntax error, a missing `run` function or a `NAME` that's already used. Files starting with `_` are always ignored.
+- **Other packages:** modules can import anything installed in the same Python environment as `idk`.
 
 Modules are ordinary Python code that runs as soon as the menu opens, so only add ones you trust.
 
