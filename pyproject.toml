@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "idk-tui"
+version = "1.0.0"
+description = "A small web recon TUI. Only scan systems you have permission to test."
+requires-python = ">=3.10"
+dynamic = ["dependencies"]
+
+[project.scripts]
+idk = "idk:cli"
+
+[tool.setuptools]
+py-modules = ["idk"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }

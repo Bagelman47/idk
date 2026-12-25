@@ -1,0 +1,88 @@
+# idk
+
+A small web recon tool for the terminal. Point it at a site and it reports what's running there, what's exposed, and what its JavaScript gives away.
+
+> **Only scan systems you own or have permission to test.** The checks send requests that will show up in the target's logs.
+
+## Install
+
+Needs Python 3.10 or newer. From this folder:
+
+```
+python -m pip install -e .
+```
+
+Keep the `-e`: it makes the `idk` command use the files in this folder, including the banner, `config.json` and your reports.
+
+To run it without installing, use `python -m pip install -r requirements.txt`, then `python idk.py` in place of `idk`.
+
+## Use
+
+```
+idk                              # open the menu
+idk example.com                  # run Triage directly
+idk http://localhost:8080 -t 5   # with a 5 second timeout
+```
+
+`https://` is assumed if you leave it out. In the menu, use the up/down arrows and Enter. Esc or `q` goes back or quits.
+
+### Triage
+
+- HTTP status, redirects and headers that identify the server
+- Links, forms and JavaScript files on the homepage
+- Public metadata: `/robots.txt`, `/sitemap.xml`, `/.well-known/security.txt`
+- Sensitive exposures: `.git`, `.env` and `.svn` files, `/.DS_Store`, `/phpinfo.php`, `/server-status`
+- Missing security headers
+
+A file is only reported as found if its content looks right, because many sites answer 200 for every path. The contents of exposed files are never printed.
+
+### Routes
+
+Available from the menu. Searches the homepage's external and inline scripts for:
+
+- API paths, such as `/api/...` and `/webhook/...`, with their HTTP methods where the code makes them clear (`?` where it doesn't)
+- Hardcoded tokens and webhook URLs
+
+It doesn't call the routes or test the tokens. It uses regex on scripts referenced in the homepage's HTML, so it misses scripts that load later and paths built up in code.
+
+### Custom modules
+
+Each `.py` file in the `modules` folder becomes a menu option. To make one:
+
+1. Copy `modules/_template.py` to a new name without the leading underscore, such as `modules/page_title.py`.
+2. Set `NAME` to the menu label and put your check in `run(target, client, config)`.
+3. Restart `idk`.
+
+`client` is an `httpx.Client` that already uses your settings. Print with `section()` and `say()` from `idk` so that output matches the built-in scans and is saved in reports. Files starting with `_` are ignored, and a module that fails to load is skipped with a message.
+
+Modules are ordinary Python code that runs as soon as the menu opens, so only add ones you trust.
+
+### Markers
+
+| Marker | Meaning |
+|---|---|
+| `[+]` | Found or present |
+| `[i]` | Found, and meant to be public |
+| `[!]` | Needs attention: exposed file, token, missing header or a redirect warning |
+| `[?]` | Uncertain, check by hand |
+| `[*]` | Information, including access denied (401 or 403) |
+| `[-]` | Not found or skipped |
+
+## Settings
+
+Change these in the Settings menu, which saves to `config.json`, or edit that file yourself. Command-line options apply to a single run.
+
+| `config.json` | Default | Option | What it does |
+|---|---|---|---|
+| `timeout` | `10` | `-t`, `--timeout` | Seconds to wait for a response |
+| `threads` | `5` | `--threads` | Requests to run at once, 1 to 50 |
+| `follow_redirects` | `true` | `--[no-]follow-redirects` | Follow HTTP redirects |
+| `verify_tls` | `true` | `-k`, `--[no-]insecure` | Check TLS certificates (`-k` turns this off) |
+| `trust_local_ca` | `true` | `--[no-]trust-local-ca` | Trust the CAs installed on this computer |
+| `user_agent` | `Mozilla/5.0 (Windows NT 10.0; Win64; x64) idk-tui/1.0.0` | `--user-agent` | User-Agent header to send |
+| `save_reports` | `false` | `--[no-]save-reports` | Save each finished scan to a text file |
+| `reports_dir` | `reports` | `--reports-dir` | Folder for reports, next to `idk.py` |
+
+Changing the reports directory in the Settings menu also renames the existing folder, unless it holds other files or the new name is taken.
+
+**Routes prints tokens in full, and saved reports include them.** Take care when sharing reports or committing that folder.
